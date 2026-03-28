@@ -14,13 +14,6 @@ data class Deeplink(
     val fragment: String,
 ) {}
 
-@Serializable
-data class CreateDeeplinkRequest(
-    val name: String,
-    val url: String,
-    val description: String? = null,
-)
-
 @Serializable()
 enum class QueryParamType {
     @SerialName("string")

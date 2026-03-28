@@ -1,12 +1,11 @@
 package com.diver.routes.deeplinks
 
-import com.diver.models.CreateDeeplinkRequest
+import com.diver.models.Deeplink
 import com.diver.storage.Storage
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import java.net.URI
 import kotlin.collections.get
 
 fun Route.putDeeplink() {
@@ -16,13 +15,12 @@ fun Route.putDeeplink() {
         val existing = Storage.deeplinks[call.parameters["deeplinkId"]]
             ?.takeIf { it.appId == appId }
             ?: return@put call.respond(HttpStatusCode.NotFound, "Deeplink not found")
-        val req = call.receive<CreateDeeplinkRequest>()
-        val uri = URI(req.url)
+        val req = call.receive<Deeplink>()
         val updated = existing.copy(
             description = req.description ?: "",
-            host = uri.host ?: "",
-            fragment = uri.fragment ?: "",
-            queryParams = uri.query?.split("&") ?: emptyList(),
+            fragment = req.fragment,
+            host = req.host ?: "",
+            queryParams = req.queryParams,
         )
         Storage.deeplinks[updated.id] = updated
         call.respond(updated)
