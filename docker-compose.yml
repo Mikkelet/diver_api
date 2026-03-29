@@ -23,8 +23,9 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "3200:3200"
     environment:
+      PORT: "3200"
       DB_URL: jdbc:postgresql://db:5432/diver
       DB_USER: postgres
       DB_PASSWORD: postgres
