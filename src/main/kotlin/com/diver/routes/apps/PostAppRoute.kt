@@ -13,7 +13,7 @@ fun Route.postApp() {
     post("/organizations/{orgId}/apps") {
         val orgId = call.parameters["orgId"]
             ?: return@post call.respond(HttpStatusCode.BadRequest, "Missing orgId")
-        if (!Storage.organizations.containsKey(orgId)) {
+        if (!Storage.organizationExists(orgId)) {
             return@post call.respond(HttpStatusCode.NotFound, "Organization not found")
         }
         val req = call.receive<CreateAppRequest>()
@@ -23,7 +23,7 @@ fun Route.postApp() {
             name = req.name,
             environments = req.environments,
         )
-        Storage.apps[app.id] = app
+        Storage.insertApp(app)
         call.respond(HttpStatusCode.Created, app)
     }
 }

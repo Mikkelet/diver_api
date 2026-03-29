@@ -6,6 +6,6 @@ import io.ktor.server.routing.*
 
 fun Route.getOrganizations() {
     get("/organizations") {
-        call.respond(Storage.organizations.values.toList())
+        call.respond(Storage.getAllOrganizations())
     }
 }

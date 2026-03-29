@@ -7,7 +7,7 @@ import io.ktor.server.routing.*
 
 fun Route.getOrganization() {
     get("/organizations/{orgId}") {
-        val org = Storage.organizations[call.parameters["orgId"]]
+        val org = Storage.getOrganization(call.parameters["orgId"]!!)
             ?: return@get call.respond(HttpStatusCode.NotFound, "Organization not found")
         call.respond(org)
     }

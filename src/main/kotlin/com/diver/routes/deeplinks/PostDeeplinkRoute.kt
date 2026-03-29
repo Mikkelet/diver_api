@@ -11,11 +11,11 @@ fun Route.postDeeplink() {
     post("/organizations/{orgId}/apps/{appId}/deeplinks") {
         val appId = call.parameters["appId"]
             ?: return@post call.respond(HttpStatusCode.BadRequest, "Missing appId")
-        if (!Storage.apps.containsKey(appId)) {
+        if (!Storage.appExists(appId)) {
             return@post call.respond(HttpStatusCode.NotFound, "App not found")
         }
         val req = call.receive<Deeplink>()
-        Storage.deeplinks[req.id] = req
+        Storage.insertDeeplink(req)
         call.respond(HttpStatusCode.Created, req)
     }
 }

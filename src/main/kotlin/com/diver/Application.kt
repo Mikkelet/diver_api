@@ -1,5 +1,6 @@
 package com.diver
 
+import com.diver.database.DatabaseFactory
 import com.diver.routes.organizations.deleteOrganization
 import com.diver.routes.organizations.getOrganization
 import com.diver.routes.organizations.getOrganizations
@@ -25,6 +26,8 @@ import kotlinx.serialization.json.Json
 fun main(args: Array<String>): Unit = io.ktor.server.netty.EngineMain.main(args)
 
 fun Application.module() {
+    DatabaseFactory.init(environment)
+
     install(ContentNegotiation) {
         json(Json { prettyPrint = true; ignoreUnknownKeys = true })
     }

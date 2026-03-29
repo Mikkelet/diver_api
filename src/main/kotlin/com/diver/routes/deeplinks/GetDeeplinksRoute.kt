@@ -9,7 +9,7 @@ fun Route.getDeeplinks() {
     get("/organizations/{orgId}/apps/{appId}/deeplinks") {
         val appId = call.parameters["appId"]
             ?: return@get call.respond(HttpStatusCode.BadRequest, "Missing appId")
-        if (!Storage.apps.containsKey(appId)) {
+        if (!Storage.appExists(appId)) {
             return@get call.respond(HttpStatusCode.NotFound, "App not found")
         }
         call.respond(Storage.deeplinksForApp(appId))

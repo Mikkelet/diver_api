@@ -9,7 +9,7 @@ fun Route.getApps() {
     get("/organizations/{orgId}/apps") {
         val orgId = call.parameters["orgId"]
             ?: return@get call.respond(HttpStatusCode.BadRequest, "Missing orgId")
-        if (!Storage.organizations.containsKey(orgId)) {
+        if (!Storage.organizationExists(orgId)) {
             return@get call.respond(HttpStatusCode.NotFound, "Organization not found")
         }
         call.respond(Storage.appsForOrg(orgId))

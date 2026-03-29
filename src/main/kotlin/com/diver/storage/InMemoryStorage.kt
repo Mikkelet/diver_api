@@ -1,19 +1,188 @@
 package com.diver.storage
 
+import com.diver.database.*
 import com.diver.models.App
 import com.diver.models.Deeplink
 import com.diver.models.Organization
-import java.util.concurrent.ConcurrentHashMap
+import com.diver.models.QueryParamType
+import org.jetbrains.exposed.sql.*
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.inList
+import org.jetbrains.exposed.sql.transactions.transaction
 
 object Storage {
-    // OrgId to Org
-    val organizations = ConcurrentHashMap<String, Organization>()
-    val apps = ConcurrentHashMap<String, App>()
-    val deeplinks = ConcurrentHashMap<String, Deeplink>()
 
-    fun appsForOrg(organizationId: String) =
-        apps.values.filter { it.organizationId == organizationId }
+    // ── Organizations ──────────────────────────────────────────
 
-    fun deeplinksForApp(appId: String) =
-        deeplinks.values.filter { it.appId == appId }
+    fun getAllOrganizations(): List<Organization> = transaction {
+        Organizations.selectAll().map { it.toOrganization() }
+    }
+
+    fun getOrganization(id: String): Organization? = transaction {
+        Organizations.selectAll().where { Organizations.id eq id }
+            .map { it.toOrganization() }
+            .singleOrNull()
+    }
+
+    fun organizationExists(id: String): Boolean = transaction {
+        Organizations.selectAll().where { Organizations.id eq id }.count() > 0
+    }
+
+    fun slugExists(slug: String): Boolean = transaction {
+        Organizations.selectAll().where { Organizations.slug eq slug }.count() > 0
+    }
+
+    fun insertOrganization(org: Organization) { transaction {
+        Organizations.insert {
+            it[id] = org.id
+            it[name] = org.name
+            it[slug] = org.slug
+        }
+    }}
+
+    fun deleteOrganization(id: String): Organization? { return transaction {
+        val org = getOrganization(id) ?: return@transaction null
+        // Cascade: delete deeplinks → app_environments → apps
+        val appIds = Apps.selectAll().where { Apps.organizationId eq id }.map { it[Apps.id] }
+        if (appIds.isNotEmpty()) {
+            DeeplinkQueryParams.deleteWhere { deeplinkId inList
+                Deeplinks.selectAll().where { Deeplinks.appId inList appIds }.map { it[Deeplinks.id] }
+            }
+            Deeplinks.deleteWhere { appId inList appIds }
+            AppEnvironments.deleteWhere { appId inList appIds }
+        }
+        Apps.deleteWhere { organizationId eq id }
+        Organizations.deleteWhere { Organizations.id eq id }
+        org
+    }}
+
+    // ── Apps ───────────────────────────────────────────────────
+
+    fun getApp(id: String): App? = transaction {
+        Apps.selectAll().where { Apps.id eq id }
+            .map { it.toApp() }
+            .singleOrNull()
+    }
+
+    fun appExists(id: String): Boolean = transaction {
+        Apps.selectAll().where { Apps.id eq id }.count() > 0
+    }
+
+    fun appsForOrg(organizationId: String): List<App> = transaction {
+        Apps.selectAll().where { Apps.organizationId eq organizationId }
+            .map { it.toApp() }
+    }
+
+    fun insertApp(app: App) { transaction {
+        Apps.insert {
+            it[id] = app.id
+            it[organizationId] = app.organizationId
+            it[name] = app.name
+        }
+        app.environments.forEach { (key, value) ->
+            AppEnvironments.insert {
+                it[appId] = app.id
+                it[AppEnvironments.key] = key
+                it[AppEnvironments.value] = value
+            }
+        }
+    }}
+
+    fun deleteApp(id: String): App? { return transaction {
+        val app = getApp(id) ?: return@transaction null
+        // Cascade: delete deeplink query params → deeplinks → environments
+        val deeplinkIds = Deeplinks.selectAll().where { Deeplinks.appId eq id }.map { it[Deeplinks.id] }
+        if (deeplinkIds.isNotEmpty()) {
+            DeeplinkQueryParams.deleteWhere { deeplinkId inList deeplinkIds }
+        }
+        Deeplinks.deleteWhere { appId eq id }
+        AppEnvironments.deleteWhere { appId eq id }
+        Apps.deleteWhere { Apps.id eq id }
+        app
+    }}
+
+    // ── Deeplinks ──────────────────────────────────────────────
+
+    fun getDeeplink(id: String): Deeplink? = transaction {
+        Deeplinks.selectAll().where { Deeplinks.id eq id }
+            .map { it.toDeeplink() }
+            .singleOrNull()
+    }
+
+    fun deeplinksForApp(appId: String): List<Deeplink> = transaction {
+        Deeplinks.selectAll().where { Deeplinks.appId eq appId }
+            .map { it.toDeeplink() }
+    }
+
+    fun insertDeeplink(deeplink: Deeplink) { transaction {
+        Deeplinks.insert {
+            it[id] = deeplink.id
+            it[appId] = deeplink.appId
+            it[description] = deeplink.description
+            it[host] = deeplink.host
+            it[fragment] = deeplink.fragment
+        }
+        deeplink.queryParams.forEach { (key, type) ->
+            DeeplinkQueryParams.insert {
+                it[deeplinkId] = deeplink.id
+                it[DeeplinkQueryParams.key] = key
+                it[DeeplinkQueryParams.type] = type.name.lowercase()
+            }
+        }
+    }}
+
+    fun updateDeeplink(deeplink: Deeplink) { transaction {
+        Deeplinks.update({ Deeplinks.id eq deeplink.id }) {
+            it[description] = deeplink.description
+            it[host] = deeplink.host
+            it[fragment] = deeplink.fragment
+        }
+        DeeplinkQueryParams.deleteWhere { deeplinkId eq deeplink.id }
+        deeplink.queryParams.forEach { (key, type) ->
+            DeeplinkQueryParams.insert {
+                it[deeplinkId] = deeplink.id
+                it[DeeplinkQueryParams.key] = key
+                it[DeeplinkQueryParams.type] = type.name.lowercase()
+            }
+        }
+    }}
+
+    fun deleteDeeplink(id: String): Boolean = transaction {
+        DeeplinkQueryParams.deleteWhere { deeplinkId eq id }
+        Deeplinks.deleteWhere { Deeplinks.id eq id } > 0
+    }
+
+    // ── Row mappers ────────────────────────────────────────────
+
+    private fun ResultRow.toOrganization() = Organization(
+        id = this[Organizations.id],
+        name = this[Organizations.name],
+        slug = this[Organizations.slug],
+    )
+
+    private fun ResultRow.toApp(): App {
+        val appId = this[Apps.id]
+        val envs = AppEnvironments.selectAll().where { AppEnvironments.appId eq appId }
+            .associate { it[AppEnvironments.key] to it[AppEnvironments.value] }
+        return App(
+            id = appId,
+            organizationId = this[Apps.organizationId],
+            name = this[Apps.name],
+            environments = envs,
+        )
+    }
+
+    private fun ResultRow.toDeeplink(): Deeplink {
+        val dlId = this[Deeplinks.id]
+        val params = DeeplinkQueryParams.selectAll().where { DeeplinkQueryParams.deeplinkId eq dlId }
+            .associate { it[DeeplinkQueryParams.key] to QueryParamType.valueOf(it[DeeplinkQueryParams.type].replaceFirstChar { c -> c.uppercase() }) }
+        return Deeplink(
+            id = dlId,
+            appId = this[Deeplinks.appId],
+            description = this[Deeplinks.description],
+            host = this[Deeplinks.host],
+            fragment = this[Deeplinks.fragment],
+            queryParams = params,
+        )
+    }
 }

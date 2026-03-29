@@ -12,7 +12,7 @@ import java.util.UUID
 fun Route.postOrganization() {
     post("/organizations") {
         val req = call.receive<CreateOrganizationRequest>()
-        if (Storage.organizations.values.any { it.slug == req.slug }) {
+        if (Storage.slugExists(req.slug)) {
             call.respond(HttpStatusCode.Conflict, "Slug already in use")
             return@post
         }
@@ -21,7 +21,7 @@ fun Route.postOrganization() {
             name = req.name,
             slug = req.slug,
         )
-        Storage.organizations[org.id] = org
+        Storage.insertOrganization(org)
         call.respond(HttpStatusCode.Created, org)
     }
 }
