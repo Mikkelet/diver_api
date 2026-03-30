@@ -6,7 +6,6 @@ import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import org.jetbrains.exposed.sql.Except
 import java.util.UUID
 
 fun Route.postDeeplink() {
