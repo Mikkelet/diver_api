@@ -12,5 +12,4 @@ data class Organization(
 @Serializable
 data class CreateOrganizationRequest(
     val name: String,
-    val slug: String,
 )

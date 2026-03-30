@@ -6,11 +6,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Deeplink(
     val id: String,
-    val appId: String,
+    val appId: String = "",
     val description: String,
     // URI params
     val queryParams: Map<String, QueryParamType>,
     val host: String,
+    val path: String,
     val fragment: String,
 ) {}
 
