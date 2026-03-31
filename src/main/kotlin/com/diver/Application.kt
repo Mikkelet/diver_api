@@ -31,6 +31,7 @@ fun Application.module() {
 
     install(CORS) {
         allowHost("diver.mthy.dev")
+        allowHost("localhost:3300")
         allowHeader(HttpHeaders.ContentType)
         allowMethod(HttpMethod.Put)
         allowMethod(HttpMethod.Delete)
