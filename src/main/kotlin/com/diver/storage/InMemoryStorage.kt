@@ -179,11 +179,13 @@ object Storage {
         val appId = this[Apps.id]
         val envs = AppEnvironments.selectAll().where { AppEnvironments.appId eq appId }
             .associate { it[AppEnvironments.key] to it[AppEnvironments.value] }
+        val deeplinksCount = Deeplinks.selectAll().where { Deeplinks.appId eq appId }.count()
         return App(
             id = appId,
             organizationId = this[Apps.organizationId],
             name = this[Apps.name],
             environments = envs,
+            deeplinksCount = deeplinksCount,
         )
     }
 
