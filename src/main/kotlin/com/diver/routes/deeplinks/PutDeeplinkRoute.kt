@@ -19,6 +19,7 @@ fun Route.putDeeplink() {
             description = req.description,
             fragment = req.fragment,
             host = req.host,
+            path = req.path,
             queryParams = req.queryParams,
         )
         Storage.updateDeeplink(updated)
