@@ -30,7 +30,7 @@ fun Application.module() {
     DatabaseFactory.init(environment)
 
     install(CORS) {
-        allowHost("diver.mthy.dev")
+        allowHost("diver.mthy.dev", schemes = listOf("https"))
         allowHost("localhost:3300")
         allowHeader(HttpHeaders.ContentType)
         allowMethod(HttpMethod.Put)
