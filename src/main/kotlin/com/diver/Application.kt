@@ -37,10 +37,6 @@ fun Application.module() {
         allowMethod(HttpMethod.Delete)
     }
 
-    intercept(ApplicationCallPipeline.Plugins) {
-        call.response.header(HttpHeaders.CacheControl, "no-store")
-    }
-
     install(ContentNegotiation) {
         json(Json { prettyPrint = true; ignoreUnknownKeys = true })
     }

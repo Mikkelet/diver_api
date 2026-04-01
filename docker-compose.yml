@@ -1,36 +1,14 @@
 services:
-  db:
-    image: postgres:16-alpine
-    restart: unless-stopped
-    container_name: diver-db
-    environment:
-      POSTGRES_DB: diver
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5434:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
   api:
     build: .
     container_name: diver-api
     restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3200:3200"
     environment:
       PORT: "3200"
-      DB_URL: jdbc:postgresql://db:5432/diver
-      DB_USER: postgres
-      DB_PASSWORD: postgres
-
-volumes:
-  pgdata:
+      DB_URL: jdbc:postgresql://host.docker.internal:5432/diver
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PW}
