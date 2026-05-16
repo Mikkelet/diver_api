@@ -17,6 +17,8 @@ fun Route.postApp() {
             return@post call.respond(HttpStatusCode.NotFound, "Organization not found")
         }
         val req = call.receive<CreateAppRequest>()
+        if (req.environments.isEmpty()) return@post call.respond(HttpStatusCode.BadRequest, "At least one environment is required")
+        if (req.name.isEmpty()) return@post call.respond(HttpStatusCode.BadRequest, "Missing name")
         val app = App(
             id = UUID.randomUUID().toString(),
             organizationId = orgId,
