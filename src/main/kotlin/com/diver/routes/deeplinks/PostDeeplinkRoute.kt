@@ -17,7 +17,9 @@ fun Route.postDeeplink() {
                 return@post call.respond(HttpStatusCode.NotFound, "App not found")
             }
             val req = call.receive<Deeplink>()
-            val deeplink = req.copy(id = UUID.randomUUID().toString())
+            val deeplink = req.copy(
+                id = UUID.randomUUID().toString(),
+                appId = appId)
             Storage.insertDeeplink(deeplink)
             call.respond(HttpStatusCode.Created, deeplink)
         } catch (e: Exception) {

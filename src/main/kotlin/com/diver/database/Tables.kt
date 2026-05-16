@@ -29,10 +29,11 @@ object AppEnvironments : Table("app_environments") {
 object Deeplinks : Table("deeplinks") {
     val id = varchar("id", 36)
     val appId = varchar("app_id", 36).references(Apps.id)
-    val description = varchar("description", 1024)
+    val name = varchar("name", 255).default("")
+    val description = varchar("description", 1024).default("")
     val host = varchar("host", 1024)
     val path = varchar("path", 1024).default("")
-    val fragment = varchar("fragment", 1024)
+    val fragment = varchar("fragment", 1024).default("")
 
     override val primaryKey = PrimaryKey(id)
 }

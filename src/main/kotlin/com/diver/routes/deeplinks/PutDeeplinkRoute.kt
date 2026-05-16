@@ -16,6 +16,7 @@ fun Route.putDeeplink() {
             ?: return@put call.respond(HttpStatusCode.NotFound, "Deeplink not found")
         val req = call.receive<Deeplink>()
         val updated = existing.copy(
+            name = req.name,
             description = req.description,
             fragment = req.fragment,
             host = req.host,

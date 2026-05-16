@@ -5,14 +5,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Deeplink(
-    val id: String,
+    val id: String = "",
     val appId: String = "",
-    val description: String,
+    val name: String,
+    val description: String = "",
     // URI params
     val queryParams: Map<String, QueryParamType>,
     val host: String,
-    val path: String,
-    val fragment: String,
+    val path: String = "",
+    val fragment: String = "",
 ) {}
 
 @Serializable()

@@ -128,6 +128,7 @@ object Storage {
             Deeplinks.insert {
                 it[id] = deeplink.id
                 it[appId] = deeplink.appId
+                it[name] = deeplink.name
                 it[description] = deeplink.description
                 it[host] = deeplink.host
                 it[fragment] = deeplink.fragment
@@ -146,6 +147,7 @@ object Storage {
     fun updateDeeplink(deeplink: Deeplink) {
         transaction {
             Deeplinks.update({ Deeplinks.id eq deeplink.id }) {
+                it[name] = deeplink.name
                 it[description] = deeplink.description
                 it[host] = deeplink.host
                 it[fragment] = deeplink.fragment
@@ -196,6 +198,7 @@ object Storage {
         return Deeplink(
             id = dlId,
             appId = this[Deeplinks.appId],
+            name = this[Deeplinks.name],
             description = this[Deeplinks.description],
             host = this[Deeplinks.host],
             fragment = this[Deeplinks.fragment],
