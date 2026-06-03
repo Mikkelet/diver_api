@@ -36,7 +36,7 @@ dependencies {
     implementation("org.jetbrains.exposed:exposed-json:$exposed_version")
     implementation("org.postgresql:postgresql:42.7.3")
     implementation("com.zaxxer:HikariCP:5.1.0")
-    implementation("org.apache.commons:commons-text:1.12.0")
+    implementation("com.github.slugify:slugify:3.0.7")
 
     testImplementation("io.ktor:ktor-server-test-host-jvm:$ktor_version")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit:$kotlin_version")

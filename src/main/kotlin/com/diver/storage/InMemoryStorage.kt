@@ -24,6 +24,12 @@ object Storage {
             .singleOrNull()
     }
 
+    fun getOrganizationBySlug(slug: String): Organization? = transaction {
+        Organizations.selectAll().where { Organizations.slug eq slug }
+            .map { it.toOrganization() }
+            .singleOrNull()
+    }
+
     fun organizationExists(id: String): Boolean = transaction {
         Organizations.selectAll().where { Organizations.id eq id }.count() > 0
     }
@@ -36,6 +42,15 @@ object Storage {
         transaction {
             Organizations.insert {
                 it[id] = org.id
+                it[name] = org.name
+                it[slug] = org.slug
+            }
+        }
+    }
+
+    fun updateOrganization(org: Organization) {
+        transaction {
+            Organizations.update({ Organizations.id eq org.id }) {
                 it[name] = org.name
                 it[slug] = org.slug
             }
@@ -69,8 +84,21 @@ object Storage {
             .singleOrNull()
     }
 
+    fun getAppBySlug(organizationId: String, slug: String): App? = transaction {
+        Apps.selectAll()
+            .where { (Apps.organizationId eq organizationId) and (Apps.slug eq slug) }
+            .map { it.toApp() }
+            .singleOrNull()
+    }
+
     fun appExists(id: String): Boolean = transaction {
         Apps.selectAll().where { Apps.id eq id }.count() > 0
+    }
+
+    fun appSlugExistsInOrg(organizationId: String, slug: String): Boolean = transaction {
+        Apps.selectAll()
+            .where { (Apps.organizationId eq organizationId) and (Apps.slug eq slug) }
+            .count() > 0
     }
 
     fun appsForOrg(organizationId: String): List<App> = transaction {
@@ -84,7 +112,25 @@ object Storage {
                 it[id] = app.id
                 it[organizationId] = app.organizationId
                 it[name] = app.name
+                it[slug] = app.slug
             }
+            app.environments.forEach { (key, value) ->
+                AppEnvironments.insert {
+                    it[appId] = app.id
+                    it[AppEnvironments.key] = key
+                    it[AppEnvironments.value] = value
+                }
+            }
+        }
+    }
+
+    fun updateApp(app: App) {
+        transaction {
+            Apps.update({ Apps.id eq app.id }) {
+                it[name] = app.name
+                it[slug] = app.slug
+            }
+            AppEnvironments.deleteWhere { appId eq app.id }
             app.environments.forEach { (key, value) ->
                 AppEnvironments.insert {
                     it[appId] = app.id
@@ -186,6 +232,7 @@ object Storage {
             id = appId,
             organizationId = this[Apps.organizationId],
             name = this[Apps.name],
+            slug = this[Apps.slug].orEmpty(),
             environments = envs,
             deeplinksCount = deeplinksCount,
         )

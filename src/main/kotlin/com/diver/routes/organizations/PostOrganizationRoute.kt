@@ -3,23 +3,19 @@ package com.diver.routes.organizations
 import com.diver.models.CreateOrganizationRequest
 import com.diver.models.Organization
 import com.diver.storage.Storage
+import com.diver.util.SlugGenerator
 import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import org.apache.commons.text.CaseUtils
 import java.util.UUID
 
 fun Route.postOrganization() {
     post("/organizations") {
         val req = call.receive<CreateOrganizationRequest>()
-        val slug = CaseUtils.toCamelCase(req.name, false, ' ', '-', '_')
-            .replace(Regex("([a-z])([A-Z])"), "$1-$2")
-            .lowercase()
-        if (Storage.slugExists(slug)) {
-            call.respond(HttpStatusCode.Conflict, "Slug already in use")
-            return@post
-        }
+        print("qqq req=$req")
+        if (req.name.isEmpty()) return@post call.respond(HttpStatusCode.BadRequest, "Missing name")
+        val slug = SlugGenerator.generate(req.name, "org", Storage::slugExists)
         val org = Organization(
             id = UUID.randomUUID().toString(),
             name = req.name,

@@ -7,6 +7,7 @@ data class App(
     val id: String,
     val organizationId: String,
     val name: String,
+    val slug: String,
     val environments: Map<String, String>,
     val deeplinksCount: Long = 0
 )

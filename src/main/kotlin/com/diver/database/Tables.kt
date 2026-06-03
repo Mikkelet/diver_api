@@ -14,8 +14,13 @@ object Apps : Table("apps") {
     val id = varchar("id", 36)
     val organizationId = varchar("organization_id", 36).references(Organizations.id)
     val name = varchar("name", 255)
+    val slug = varchar("slug", 255).nullable()
 
     override val primaryKey = PrimaryKey(id)
+
+    init {
+        uniqueIndex("apps_org_slug_uq", organizationId, slug)
+    }
 }
 
 object AppEnvironments : Table("app_environments") {
