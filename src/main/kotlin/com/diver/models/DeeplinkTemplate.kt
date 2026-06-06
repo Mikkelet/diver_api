@@ -14,6 +14,7 @@ data class Deeplink(
     val host: String,
     val path: String = "",
     val fragment: String = "",
+    val imported: Boolean = false,
 ) {}
 
 @Serializable()

@@ -179,6 +179,7 @@ object Storage {
                 it[host] = deeplink.host
                 it[fragment] = deeplink.fragment
                 it[path] = deeplink.path
+                it[imported] = deeplink.imported
             }
             deeplink.queryParams.forEach { (key, type) ->
                 DeeplinkQueryParams.insert {
@@ -198,6 +199,7 @@ object Storage {
                 it[host] = deeplink.host
                 it[fragment] = deeplink.fragment
                 it[path] = deeplink.path
+                it[imported] = deeplink.imported
             }
             DeeplinkQueryParams.deleteWhere { deeplinkId eq deeplink.id }
             deeplink.queryParams.forEach { (key, type) ->
@@ -258,6 +260,7 @@ object Storage {
             fragment = this[Deeplinks.fragment],
             queryParams = params,
             path = this[Deeplinks.path],
+            imported = this[Deeplinks.imported],
         )
     }
 }

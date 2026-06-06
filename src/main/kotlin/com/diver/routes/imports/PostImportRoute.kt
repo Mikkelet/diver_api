@@ -37,6 +37,7 @@ fun Route.postImport() {
                 host = route.host,
                 path = route.path,
                 queryParams = route.query.associate { it.name to it.type },
+                imported = true,
             )
             Storage.upsertDeeplink(deeplink)
             deeplink

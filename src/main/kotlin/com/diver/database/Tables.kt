@@ -39,6 +39,7 @@ object Deeplinks : Table("deeplinks") {
     val host = varchar("host", 1024)
     val path = varchar("path", 1024).default("")
     val fragment = varchar("fragment", 1024).default("")
+    val imported = bool("imported").default(false)
 
     override val primaryKey = PrimaryKey(id)
 }
