@@ -30,7 +30,7 @@ fun Route.postImport() {
 
         val inserted = req.routes.map { route ->
             val deeplink = Deeplink(
-                id = UUID.randomUUID().toString(),
+                id = deterministicDeeplinkId(req.appId, route.host, route.path),
                 appId = req.appId,
                 name = route.name,
                 description = route.description,
@@ -38,10 +38,15 @@ fun Route.postImport() {
                 path = route.path,
                 queryParams = route.query.associate { it.name to it.type },
             )
-            Storage.insertDeeplink(deeplink)
+            Storage.upsertDeeplink(deeplink)
             deeplink
         }
 
         call.respond(HttpStatusCode.Created, inserted)
     }
+}
+
+private fun deterministicDeeplinkId(appId: String, host: String, path: String): String {
+    val input = "$appId|$host|$path".toByteArray(Charsets.UTF_8)
+    return UUID.nameUUIDFromBytes(input).toString()
 }

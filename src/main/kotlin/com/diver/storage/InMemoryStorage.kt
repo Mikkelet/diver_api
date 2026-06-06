@@ -215,6 +215,13 @@ object Storage {
         Deeplinks.deleteWhere { Deeplinks.id eq id } > 0
     }
 
+    fun upsertDeeplink(deeplink: Deeplink) {
+        transaction {
+            val exists = Deeplinks.selectAll().where { Deeplinks.id eq deeplink.id }.count() > 0
+            if (exists) updateDeeplink(deeplink) else insertDeeplink(deeplink)
+        }
+    }
+
     // ── Row mappers ────────────────────────────────────────────
 
     private fun ResultRow.toOrganization() = Organization(
