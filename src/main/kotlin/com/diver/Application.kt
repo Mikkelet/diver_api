@@ -18,6 +18,7 @@ import com.diver.routes.deeplinks.getDeeplink
 import com.diver.routes.deeplinks.getDeeplinks
 import com.diver.routes.deeplinks.postDeeplink
 import com.diver.routes.deeplinks.putDeeplink
+import com.diver.routes.imports.postImport
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.*
@@ -81,5 +82,8 @@ fun Application.module() {
         getDeeplink()
         putDeeplink()
         deleteDeeplink()
+
+        // -- Import --
+        postImport()
     }
 }
