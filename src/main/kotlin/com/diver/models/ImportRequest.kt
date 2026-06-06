@@ -14,6 +14,8 @@ data class ImportRequest(
 data class ImportRoute(
     val host: String,
     val path: String = "",
+    val name: String = "",
+    val description: String = "",
     val query: List<ImportQueryParam> = emptyList(),
 )
 

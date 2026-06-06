@@ -32,7 +32,8 @@ fun Route.postImport() {
             val deeplink = Deeplink(
                 id = UUID.randomUUID().toString(),
                 appId = req.appId,
-                name = route.host,
+                name = route.name,
+                description = route.description,
                 host = route.host,
                 path = route.path,
                 queryParams = route.query.associate { it.name to it.type },
