@@ -23,4 +23,5 @@ data class ImportRoute(
 data class ImportQueryParam(
     val name: String,
     val type: QueryParamType,
+    val required: Boolean = false,
 )

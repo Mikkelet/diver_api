@@ -9,13 +9,20 @@ data class Deeplink(
     val appId: String = "",
     val name: String,
     val description: String = "",
-    // URI params
-    val queryParams: Map<String, QueryParamType>,
+    // URI params, keyed by parameter name.
+    val queryParams: Map<String, QueryParam>,
     val host: String,
     val path: String = "",
     val fragment: String = "",
     val imported: Boolean = false,
 ) {}
+
+@Serializable
+data class QueryParam(
+    val type: QueryParamType,
+    // Whether the caller must supply this parameter for the deeplink to resolve.
+    val required: Boolean = false,
+)
 
 @Serializable()
 enum class QueryParamType {

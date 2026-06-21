@@ -48,6 +48,7 @@ object DeeplinkQueryParams : Table("deeplink_query_params") {
     val deeplinkId = varchar("deeplink_id", 36).references(Deeplinks.id)
     val key = varchar("key", 255)
     val type = varchar("type", 32) // "string", "boolean", "list"
+    val required = bool("required").default(false)
 
     override val primaryKey = PrimaryKey(deeplinkId, key)
 }

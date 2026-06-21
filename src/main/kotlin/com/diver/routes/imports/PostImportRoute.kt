@@ -2,6 +2,7 @@ package com.diver.routes.imports
 
 import com.diver.models.Deeplink
 import com.diver.models.ImportRequest
+import com.diver.models.QueryParam
 import com.diver.storage.Storage
 import io.ktor.http.*
 import io.ktor.server.request.*
@@ -36,7 +37,7 @@ fun Route.postImport() {
                 description = route.description,
                 host = route.host,
                 path = route.path,
-                queryParams = route.query.associate { it.name to it.type },
+                queryParams = route.query.associate { it.name to QueryParam(it.type, it.required) },
                 imported = true,
             )
             Storage.upsertDeeplink(deeplink)

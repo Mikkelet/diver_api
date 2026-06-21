@@ -4,6 +4,7 @@ import com.diver.database.*
 import com.diver.models.App
 import com.diver.models.Deeplink
 import com.diver.models.Organization
+import com.diver.models.QueryParam
 import com.diver.models.QueryParamType
 import org.jetbrains.exposed.sql.*
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
@@ -181,11 +182,12 @@ object Storage {
                 it[path] = deeplink.path
                 it[imported] = deeplink.imported
             }
-            deeplink.queryParams.forEach { (key, type) ->
+            deeplink.queryParams.forEach { (key, param) ->
                 DeeplinkQueryParams.insert {
                     it[deeplinkId] = deeplink.id
                     it[DeeplinkQueryParams.key] = key
-                    it[DeeplinkQueryParams.type] = type.name.lowercase()
+                    it[DeeplinkQueryParams.type] = param.type.name.lowercase()
+                    it[DeeplinkQueryParams.required] = param.required
                 }
             }
         }
@@ -202,11 +204,12 @@ object Storage {
                 it[imported] = deeplink.imported
             }
             DeeplinkQueryParams.deleteWhere { deeplinkId eq deeplink.id }
-            deeplink.queryParams.forEach { (key, type) ->
+            deeplink.queryParams.forEach { (key, param) ->
                 DeeplinkQueryParams.insert {
                     it[deeplinkId] = deeplink.id
                     it[DeeplinkQueryParams.key] = key
-                    it[DeeplinkQueryParams.type] = type.name.lowercase()
+                    it[DeeplinkQueryParams.type] = param.type.name.lowercase()
+                    it[DeeplinkQueryParams.required] = param.required
                 }
             }
         }
@@ -250,7 +253,12 @@ object Storage {
     private fun ResultRow.toDeeplink(): Deeplink {
         val dlId = this[Deeplinks.id]
         val params = DeeplinkQueryParams.selectAll().where { DeeplinkQueryParams.deeplinkId eq dlId }
-            .associate { it[DeeplinkQueryParams.key] to QueryParamType.valueOf(it[DeeplinkQueryParams.type].replaceFirstChar { c -> c.uppercase() }) }
+            .associate {
+                it[DeeplinkQueryParams.key] to QueryParam(
+                    type = QueryParamType.valueOf(it[DeeplinkQueryParams.type].replaceFirstChar { c -> c.uppercase() }),
+                    required = it[DeeplinkQueryParams.required],
+                )
+            }
         return Deeplink(
             id = dlId,
             appId = this[Deeplinks.appId],
