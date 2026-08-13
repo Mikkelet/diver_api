@@ -250,5 +250,5 @@ organization and is idempotent, so it's safe to leave set.
 Find your subject with:
 
 ```bash
-curl -s localhost:3201/me -H "Authorization: Bearer $TOKEN"
+curl -s localhost:3302/me -H "Authorization: Bearer $TOKEN"
 ```

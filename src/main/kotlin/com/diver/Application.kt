@@ -66,7 +66,7 @@ fun Application.configureHttp() {
         allowHost("dev.diver.mthy.dev", schemes = listOf("https"))
         allowHost("localhost:3300")
         allowHost("localhost:5173")
-        allowHost("localhost:3291")
+        allowHost("localhost:3391")
         allowHeader(HttpHeaders.ContentType)
         // Without this the browser's preflight strips the bearer token and every
         // authenticated request fails CORS before it reaches a route.
