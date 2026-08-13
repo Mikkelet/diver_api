@@ -1,14 +1,10 @@
 package com.diver.routes.organizations
 
-import com.diver.storage.Storage
-import io.ktor.http.*
+import com.diver.auth.orgContext
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 
 fun Route.getOrganization() {
-    get("/organizations/{orgId}") {
-        val org = Storage.getOrganization(call.parameters["orgId"]!!)
-            ?: return@get call.respond(HttpStatusCode.NotFound, "Organization not found")
-        call.respond(org)
-    }
+    // Membership was resolved by the enclosing scope; reaching here means access.
+    get { call.respond(call.orgContext().organization) }
 }

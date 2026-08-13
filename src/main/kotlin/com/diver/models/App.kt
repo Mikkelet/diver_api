@@ -8,12 +8,14 @@ data class App(
     val organizationId: String,
     val name: String,
     val slug: String,
-    val environments: Map<String, String>,
+    // Ordered: the dashboard shows environments as tabs, and a set that
+    // reshuffles between page loads is disorienting.
+    val environments: List<Environment>,
     val deeplinksCount: Long = 0
 )
 
 @Serializable
 data class CreateAppRequest(
     val name: String,
-    val environments: Map<String, String>
+    val environments: List<Environment>
 )
