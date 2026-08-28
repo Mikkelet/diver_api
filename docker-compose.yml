@@ -6,9 +6,9 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:
-      - "3200:3200"
+      - "3301:3301"
     environment:
-      PORT: "3200"
+      PORT: "3301"
       DB_URL: jdbc:postgresql://host.docker.internal:5432/diver
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PW}
