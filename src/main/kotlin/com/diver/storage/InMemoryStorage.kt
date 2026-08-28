@@ -553,6 +553,27 @@ object Storage {
         }
     }
 
+    /**
+     * Replaces the app's imported deeplinks with [deeplinks]: an import is a
+     * snapshot of the app's routes, so a route deleted upstream has to vanish
+     * here too instead of lingering from the previous run.
+     *
+     * Hand-made deeplinks (`imported = false`) are left alone, and the whole
+     * swap is one transaction so a failed import can't leave the app empty.
+     */
+    fun replaceImportedDeeplinks(appId: String, deeplinks: List<Deeplink>): List<Deeplink> =
+        transaction {
+            val stale = Deeplinks.selectAll()
+                .where { (Deeplinks.appId eq appId) and (Deeplinks.imported eq true) }
+                .map { it[Deeplinks.id] }
+            if (stale.isNotEmpty()) {
+                DeeplinkQueryParams.deleteWhere { deeplinkId inList stale }
+                Deeplinks.deleteWhere { Deeplinks.id inList stale }
+            }
+            deeplinks.forEach { upsertDeeplink(it) }
+            deeplinks
+        }
+
     // ── Row mappers ────────────────────────────────────────────
 
     private fun ResultRow.toOrganization() = Organization(

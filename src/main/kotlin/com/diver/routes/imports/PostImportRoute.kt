@@ -78,9 +78,14 @@ fun Route.postImportLegacy() {
     }
 }
 
-private fun importRoutes(appId: String, req: ImportRequest): List<Deeplink> =
-    req.routes.map { route ->
-        val deeplink = Deeplink(
+/**
+ * An import is a full snapshot of the app's routes, not a patch: every
+ * previously imported deeplink is dropped first so routes that disappeared
+ * upstream disappear here too. Deeplinks created by hand are untouched.
+ */
+private fun importRoutes(appId: String, req: ImportRequest): List<Deeplink> {
+    val deeplinks = req.routes.map { route ->
+        Deeplink(
             id = deterministicDeeplinkId(appId, route.host, route.path),
             appId = appId,
             name = route.name,
@@ -90,9 +95,9 @@ private fun importRoutes(appId: String, req: ImportRequest): List<Deeplink> =
             queryParams = route.query.associate { it.name to QueryParam(it.type, it.required) },
             imported = true,
         )
-        Storage.upsertDeeplink(deeplink)
-        deeplink
     }
+    return Storage.replaceImportedDeeplinks(appId, deeplinks)
+}
 
 private fun deterministicDeeplinkId(appId: String, host: String, path: String): String {
     val input = "$appId|$host|$path".toByteArray(Charsets.UTF_8)
